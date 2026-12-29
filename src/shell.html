@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Brake Hard</title>
+<style>
+@font-face{font-family:"Racing Sans One";src:url(data:font/woff2;base64,__F1__) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(data:font/woff2;base64,__F2__) format("woff2")}
+:root{--ink:#15183a;--sun:#ffd21f;--red:#ef3e36;--paper:#fffdf4;--green:#2fae5a;--t:max(14px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset-bottom));--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#4dbbe6;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+body{font:600 18px/1.25 "Barlow Condensed",sans-serif;color:var(--ink)}
+#stageC{position:fixed;inset:0}#stageC canvas{display:block}
+[hidden]{display:none!important}
+.d,h1,h2{font-family:"Racing Sans One",Impact,sans-serif;font-weight:400}
+.layer{position:fixed;inset:0;padding:var(--t) var(--r) var(--b) var(--l);pointer-events:none;visibility:hidden}
+.layer button{pointer-events:auto}
+[data-mode=title] #title,[data-mode=run] #hud,[data-mode=after] #hud,[data-mode=card] #card,[data-mode=final] #final,[data-mode=pause] #paused{visibility:visible}
+button{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);min-height:46px;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.go{font:400 30px/1 "Racing Sans One",Impact,sans-serif;background:var(--sun);min-height:62px;padding:0 32px;box-shadow:6px 6px 0 var(--ink)}
+.go:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.out{-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}
+#title{display:flex;flex-direction:column;justify-content:space-between}
+h1{font-size:clamp(68px,17vmin,150px);line-height:.8;color:var(--sun);transform:rotate(-4deg);transform-origin:0 0;padding-top:.2em;filter:drop-shadow(.05em .06em 0 var(--ink))}
+h1 span{display:block;color:var(--red);margin-left:.7em}
+.pick{width:min(430px,100%)}
+.who{display:flex;align-items:stretch}.who button{width:56px;font-size:28px;padding:0;flex:none}
+.who div{flex:1;background:var(--ink);color:var(--paper);padding:8px 14px;border:3px solid var(--ink);min-width:0}
+#vN{font-size:29px;line-height:1.1;color:var(--sun)}
+.spec{background:var(--paper);border:3px solid var(--ink);border-top:0;padding:10px 14px 12px}
+.spec p{min-height:3.75em}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;margin-top:8px}
+.bar{height:12px;border:2px solid var(--ink);background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transform-origin:0 0;transition:transform .25s}
+.from{background:var(--ink);color:var(--paper);padding:6px 10px 10px;border:3px solid var(--ink);border-top:0}#from{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:4px}#from button{padding:0;min-height:40px;border:0}#from button[aria-pressed=true]{background:var(--sun)}
+.act{display:flex;gap:18px;align-items:center;margin-top:16px}.act span{background:var(--ink);color:var(--paper);padding:5px 10px;line-height:1.2}
+#tl{position:absolute;left:var(--l);top:var(--t)}.tag{display:inline-block;background:var(--ink);color:var(--paper);padding:3px 10px;margin-bottom:5px}
+#hud #bPause{position:absolute;right:var(--r);top:var(--t)}
+#way{position:absolute;left:50%;top:calc(var(--t) + 8px);width:min(420px,38vw);transform:translateX(-50%);height:12px;background:var(--paper);border:3px solid var(--ink)}
+#way:after{content:"";position:absolute;right:-12px;top:-9px;width:12px;height:24px;background:var(--red);border:3px solid var(--ink)}
+#pool{position:absolute;top:-4px;height:14px;background:#2f9bb5;border:3px solid var(--ink)}
+#dot{position:absolute;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+#sp{position:absolute;left:var(--l);bottom:var(--b)}#kmh{font-size:96px;line-height:.8;color:var(--paper);font-variant-numeric:tabular-nums}
+#pedbox{position:absolute;right:var(--r);bottom:var(--b);width:min(380px,56vw);text-align:right}
+#lockmsg{display:inline-block;background:var(--ink);color:var(--paper);padding:3px 10px}
+#gauge{position:relative;height:34px;border:4px solid var(--ink);background:var(--paper);overflow:hidden}
+#gauge:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ef3e36 0 9px,#ffb1a4 9px 18px)}
+#zone{position:absolute;top:0;bottom:0;background:var(--green);box-shadow:-999px 0 0 999px var(--paper)}
+#needle{position:absolute;inset:9px 0;background:var(--ink);transform-origin:0 0;transform:scaleX(0)}
+#gauge.lock{animation:sh .09s infinite}#gauge.lock+*{}#gauge.lock #needle{background:var(--red)}
+@keyframes sh{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}}
+#heatbox,#airbox{display:flex;align-items:center;gap:10px;margin-top:6px}#heatbox b,#airbox b{background:var(--ink);color:var(--paper);padding:1px 8px}#heatbox .bar,#airbox .bar{flex:1;height:16px;border-width:3px}#airbox i{background:#2f9bb5;transition:none}#heatbox i{background:#ff9a2e;transition:none}#heatbox.hot i{background:var(--red)}#heatbox.hot b{background:var(--red)}
+#pedal{display:grid;place-items:center;margin-top:10px;height:92px;border:4px solid var(--ink);background:var(--red);color:var(--paper);font:400 34px/1 "Racing Sans One",Impact,sans-serif;box-shadow:0 8px 0 var(--ink);margin-bottom:8px}
+#pedal.dn{transform:translateY(6px);box-shadow:0 2px 0 var(--ink);background:#b92b2b}
+#call{position:absolute;left:50%;top:20%;text-align:center;transform:translateX(-50%);opacity:0;width:92vw}
+#call b{display:block;font:400 clamp(46px,12vmin,96px)/1 "Racing Sans One",Impact,sans-serif;color:var(--sun);-webkit-text-stroke:.13em var(--ink);paint-order:stroke fill}
+#call i{font-style:normal;font-size:22px;background:var(--paper);border:3px solid var(--ink);padding:1px 12px}
+#call.on{animation:pop 1.7s both}
+@keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(1.5) rotate(-7deg)}12%,80%{opacity:1;transform:translateX(-50%) rotate(-3deg)}100%{opacity:0;transform:translateX(-50%) rotate(-3deg)}}
+#card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+#cH{font-size:clamp(72px,19vmin,160px);line-height:.95;color:var(--sun);transform:rotate(-4deg);margin-top:3vh}#cH.bad{color:var(--red)}
+.slip{background:var(--paper);border:4px solid var(--ink);padding:12px 20px 18px;width:min(460px,100%)}
+#cB{font-size:56px;line-height:1}#cP{font-size:34px;color:var(--red)}
+.btns{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+#final,#paused{background:#15183acc;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:var(--paper)}
+h2{font-size:54px;line-height:1}#fP{font-size:92px;line-height:1;color:var(--sun)}#final ul{list-style:none;padding:0;width:min(400px,86vw)}#final li{display:grid;grid-template-columns:1fr 5em 3em;text-align:right;padding:5px 0;border-bottom:2px solid #fffdf444;font-variant-numeric:tabular-nums}#final li span{text-align:left}
+[data-mode=after] :is(#pedbox,#sp,#way,#bPause,#call){display:none}
+@media(orientation:landscape){.slip{align-self:flex-start;width:min(370px,44vw);text-align:left}.btns{justify-content:flex-start}}
+#load,#fail{position:fixed;inset:0;display:grid;place-items:center;background:#4dbbe6;font-size:24px;padding:24px;text-align:center}
+@media(orientation:landscape){.spec p{min-height:0}.act{margin-top:12px}}
+@media(orientation:portrait){#sp{left:auto!important;right:var(--r);text-align:right;bottom:auto!important;top:calc(var(--t) + 128px)}#call{top:31%!important}#way{top:calc(var(--t) + 100px);width:calc(100% - 60px)}#pedbox{left:var(--l);width:auto}#sp{bottom:calc(var(--b) + 252px)}.spec p{min-height:2.5em}#kmh{font-size:76px}#pedal{height:112px}}
+@media(max-height:480px){h1{font-size:56px}h1 span{display:inline;margin-left:.2em}.pick{width:360px}.spec p{display:none}.from{padding:3px 8px 6px}#from button{min-height:32px}.act{margin-top:7px!important}.spec{padding:6px 12px 8px}.bars{gap:2px 10px;margin-top:4px}#title{gap:4px}.act{margin-top:10px}.go{min-height:50px}.act span{display:none}#kmh{font-size:70px}#pedal{height:74px}#cH{font-size:60px;margin:0}#cB{font-size:36px}#final{gap:4px}#final ul{width:min(620px,86vw);columns:2;column-gap:28px}#final li{padding:1px 0;break-inside:avoid}#fP{font-size:56px}h2{font-size:36px}}
+@media(prefers-reduced-motion:reduce){#gauge.lock{animation:none}#call.on{animation-timing-function:step-end}}
+</style></head>
+<body data-mode="load">
+<div id="stageC"></div>
+<div id="title" class="layer">
+  <h1><b class="d out">Brake</b><span class="out">Hard</span></h1>
+  <div class="pick">
+    <div class="who"><button id="prev" aria-label="Previous vehicle">‹</button><div aria-live="polite"><p id="vN" class="d"></p><p id="vK"></p></div><button id="nextV" aria-label="Next vehicle">›</button></div>
+    <div class="spec"><p id="vD"></p><div class="bars"><span>Speed</span><div class="bar"><i id="s1"></i></div><span>Road needed</span><div class="bar"><i id="s2"></i></div><span>Locks easily</span><div class="bar"><i id="s3"></i></div></div></div>
+    <div class="from"><p id="fromN"></p><div id="from"></div></div>
+    <div class="act"><button id="go" class="go">Drive</button><span id="vB"></span></div>
+  </div>
+</div>
+<div id="hud" class="layer">
+  <div id="tl"><span class="tag" id="stage"></span><br><span class="tag" id="cond"></span><br><span class="tag">Score <span id="pts">0</span></span></div>
+  <div id="way"><div id="pool"></div><div id="dot"></div></div><button id="bPause">Pause</button>
+  <div id="call"></div>
+  <div id="sp"><div id="kmh" class="d out">0</div><span class="tag" style="margin-top:8px">km/h</span> <span class="tag" id="limit" hidden></span></div>
+  <div id="pedbox"><span id="lockmsg"></span><div id="gauge"><div id="zone"></div><div id="needle"></div></div><div id="heatbox"><b>Heat</b><div class="bar"><i id="heatfill"></i></div></div><div id="airbox"><b>Air</b><div class="bar"><i id="airfill"></i></div></div><div id="pedal">Pump</div></div>
+</div>
+<div id="card" class="layer"><div id="cH" class="d out"></div>
+  <div class="slip"><div id="cB" class="d"></div><div id="cU"></div><div id="cP" class="d"></div><p id="cL"></p><p id="cS"></p><div class="btns"><button id="next" class="go"></button><button id="retry">Try this wall again</button></div></div></div>
+<div id="final" class="layer"><h2 id="fH"></h2><div id="fP" class="d"></div><ul id="fL"></ul><p id="fB"></p><div class="btns"><button id="again" class="go">Drive again</button><button id="swap">Change vehicle</button></div></div>
+<div id="paused" class="layer"><h2>Paused</h2><button id="resume" class="go">Resume</button><button id="snd">Sound on</button><button id="quit">Back to title</button></div>
+<div id="load">Stacking the bricks…</div>
+<div id="fail" hidden>The 3D view stopped. Reload the page to carry on.</div>
+<script>addEventListener('error',function(){var l=document.getElementById('load');if(l)l.textContent='This game needs WebGL 2. Try a current version of Chrome or Safari.'});</script>
+<script>__JS__</script>
+</body></html>

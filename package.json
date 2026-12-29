@@ -1,0 +1,16 @@
+{
+  "name": "brake-hard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brake Hard: a cel-shaded browser game about stopping before the wall",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/racing-sans-one": "6.0.0",
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  }
+}
